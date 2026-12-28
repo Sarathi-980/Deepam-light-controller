@@ -1,21 +1,6 @@
 #include <stdint.h>
 #include "clock.h"
-
-
-// I use 0xFFFF timeout, we can increase timeout.
-#define CLOCK_WAIT_STATE(condition)	({							\
-							uint32_t cond_met = 0;			\
-							uint32_t count = 0x0000FFFF;		\
-							do { 					\
-								if (condition) {		\
-									cond_met = 1;		\
-									break;			\
-								}				\
-								count--;			\
-							} while (count > 0);			\
-							cond_met;				\
-						})
-
+#include "board.h"
 
 uint32_t  g_system_clock_freq= 8000000U;
 
@@ -36,7 +21,7 @@ result_t clock_init() {
 	/* HSE clock enable */
 	RCC_CR_REG |= (1U << 16U);
 	/* Waiting for HSE to stable */
-	if (CLOCK_WAIT_STATE(RCC_CR_REG & (1U << 17U)) == 0U) {
+	if (IS_PERIPHERAL_READY(RCC_CR_REG & (1U << 17U)) == 0U) {
 		       return RESULT_FAIL;
 	}	       
 	/* FLASH_ACR register used to enable/disable prefetch and half cycle access and to control flash memory access */
@@ -45,7 +30,7 @@ result_t clock_init() {
 	RCC_CFG_REG |= (1U << 4U) | 2U; /* enable prefetch and setting two wait states */
 	
 	/* We use 72 MHz for AHB and APB2 and 36 MHz for APB1 */
-	RCC_CFG_REG |= (4U << 8U); /* HCLK clock is divided by 2 for APB1*/
+	RCC_CFG_REG |= (4U << 8U); /* HCLK clock is divided by 2 for APB1 */
 	
 	/* Setting HSE as PLL clock source */
 	RCC_CFG_REG |= (1U << 16U);
@@ -56,7 +41,7 @@ result_t clock_init() {
 	/* Setting PLL on */
 	RCC_CR_REG |= (1U << 24U);
 	/* Waiting for PLL to stable */
-	if (CLOCK_WAIT_STATE(RCC_CR_REG & (1U << 25U)) == 0U) {
+	if (IS_PERIPHERAL_READY(RCC_CR_REG & (1U << 25U)) == 0U) {
 		return RESULT_FAIL;
 	}
 	
@@ -64,11 +49,17 @@ result_t clock_init() {
 	RCC_CFG_REG |= 2U;
 
 	/* Checking the switch status */
-	if (CLOCK_WAIT_STATE(RCC_CFG_REG & (2U << 2U)) == 0U) {
+	if (IS_PERIPHERAL_READY(RCC_CFG_REG & (2U << 2U)) == 0U) {
 		return RESULT_FAIL;
 	}
 
 	g_system_clock_freq = 72000000U;
+
+	/* Setting prescaler division 6 */
+	RCC_CFG_REG |= (2U << 14U);
+
+	/* ADC1 enable bit */
+	RCC_APB2_EN_REG |= (1U << 9U);
 
 	return RESULT_OK;
 }

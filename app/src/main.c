@@ -2,14 +2,23 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "board.h"
+#include "sensor_task.h"
+#include "logger.h"
+
 
 int main(void)
 {
-    result_t res = board_init();
-    if (res != RESULT_OK) {
-	    // setting the clock fail bit
+    if (board_init() != RESULT_OK) {
+	// setting the clock fail bit
     }
 
+    if (logger_init() != RESULT_OK) {
+	// setting logger init fail
+    }
+
+    if (sensor_task_init() != RESULT_OK) {
+	// setting the sensor init fail
+    }
 
     vTaskStartScheduler();
     for (;;) {}

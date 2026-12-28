@@ -4,6 +4,9 @@
  *
  */
 
+#ifndef GPIO_H
+#define GPIO_H
+
 #include <stdint.h>
 #include "clock.h"
 #include "board_status.h"
@@ -19,7 +22,6 @@
 #define PORT_C_CFGL_REG         (*(volatile uint32_t*) 0x40011000)
 #define PORT_C_CFGH_REG         (*(volatile uint32_t*) 0x40011004)
 #define PORT_C_BSRR_REG         (*(volatile uint32_t*) 0x40011010)
-
 
 static inline void gpio_led_on() {
         PORT_C_BSRR_REG = (1U << (LED_PORTC_IO_PIN + 16U));
@@ -43,4 +45,8 @@ typedef enum {
 } gpio_output_mode_t;
 
 void gpio_init();
-result_t gpio_led_init();
+void gpio_led_init();
+void gpio_usart1_tx_init(void);
+void gpio_adc_init(void);
+
+#endif

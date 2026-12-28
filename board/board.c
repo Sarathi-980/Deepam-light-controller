@@ -11,6 +11,7 @@ result_t board_init(void) {
 
 	gpio_init();
 
+	adc_init();
 	return RESULT_OK;
 }
 
