@@ -1,0 +1,5 @@
+mach create "deepam"
+machine LoadPlatformDescription @platforms/cpus/stm32f103.repl
+sysbus LoadELF @//wsl.localhost/Ubuntu/home/sarazz001/Deepam-light-controller/build/deepam.elf
+showAnalyzer sysbus.usart1
+start

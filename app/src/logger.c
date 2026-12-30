@@ -58,6 +58,9 @@ result_t log_send(uint8_t msg_id, int32_t value)
                 .id    = msg_id,
                 .value = value,
         };
+	if (!loggerTaskHandle) {
+		return RESULT_FAIL;
+	}
 	if (loggerQueue) {
         	if (xQueueSend(loggerQueue, &rec, 0) == pdPASS) {
                 	return RESULT_OK;

@@ -3,10 +3,13 @@
 #include "queue.h"
 #include "device_uptime.h"
 #include "board_config.h"
+#include "logger.h"
 
-#define SENSOR_TASK_PRIORITY	(4)
-#define SENSOR_STACK_SIZE	(256U)
+#define SENSOR_TASK_PRIORITY	(2)
+#define SENSOR_STACK_SIZE	(128U)
 #define SENSOR_MEASURE_MS       (100U)
+
+#define SENSOR_MSG_ID_ADD	(10U)
 
 static TaskHandle_t sensorTaskHandle; 
 static StaticTask_t sensorTaskTCB;
@@ -23,6 +26,7 @@ static void sensor_task(void* arg) {
 	    vTaskDelayUntil(&lastWakeUp, wakeup_freq); 
 	    for (int i = 0; i < ADC_TYPE_COUNT; i++) {
 		if (adc_read(i, &sensorADC[i]) == RESULT_OK) {
+			log_send((uint8_t)(i + SENSOR_MSG_ID_ADD), (int32_t)sensorADC[i]);  // For now i didn't check the logging return error
 			// clear the adc error bit
 		}
 		else {

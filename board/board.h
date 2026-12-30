@@ -4,7 +4,9 @@
 #include "board_config.h"
 #include "clock.h"
 #include "gpio.h"
+#include "uart.h"
 #include "adc.h"
+
 
 #define VOLATILE_REG(addr)	(* (volatile uint32_t*) (addr))
 

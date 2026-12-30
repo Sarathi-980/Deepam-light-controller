@@ -16,9 +16,13 @@ int main(void)
 	// setting logger init fail
     }
 
-    if (sensor_task_init() != RESULT_OK) {
-	// setting the sensor init fail
+    if (device_uptime_init() != RESULT_OK) {
+	// device timer didn't set
     }
+
+    //if (sensor_task_init() != RESULT_OK) {
+	// setting the sensor init fail
+    //}
 
     vTaskStartScheduler();
     for (;;) {}
